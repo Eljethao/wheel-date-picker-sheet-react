@@ -14,6 +14,7 @@ same behaviour, same options.
 - Opens on **01/01/2000** when no initial date is given
 - **Future dates** allowed by default (up to 50 years ahead)
 - Invalid days are corrected as you scroll (31 Jan → Feb gives 28/29 Feb)
+- The month wheel runs on across years (December → January of the next year), the year wheel following
 - Scroll, tap a row, or use the keyboard (arrows, Page Up/Down, Home, End); "Today" jumps back to today
 - Hour / minute time picker in the same style
 - English and Lao labels built in (picked from `<html lang>`), or bring your own

@@ -9,7 +9,9 @@ import {
   dayRange,
   formatDdMmYyyy,
   fromDate,
+  fromMonthIndex,
   makeDate,
+  monthIndex,
   monthRange,
   normalize,
   pad2,
@@ -74,6 +76,9 @@ function DatePickerSheet({
   );
 
   const set = (patch: Partial<CalendarDate>) => setValue((v) => normalize({ ...v, ...patch }, first, last));
+  // The month wheel's rows: every month from the first date's to the last
+  // date's, so it runs on across years (since 0.1.2); the year follows.
+  const firstMonth = monthIndex(first.year, first.month);
   const [mFrom, mTo] = monthRange(value.year, first, last);
   const [dFrom, dTo] = dayRange(value.year, value.month, first, last);
   const today = fromDate(new Date());
@@ -112,10 +117,16 @@ function DatePickerSheet({
           wheel: (
             <Wheel
               ariaLabel={l.month}
-              count={mTo - mFrom + 1}
-              selected={value.month - mFrom}
-              label={(i) => l.monthNames[mFrom + i - 1] ?? String(mFrom + i)}
-              onChange={(i) => set({ month: mFrom + i })}
+              count={monthIndex(last.year, last.month) - firstMonth + 1}
+              selected={monthIndex(value.year, value.month) - firstMonth}
+              label={(i) => {
+                const { month } = fromMonthIndex(firstMonth + i);
+                return l.monthNames[month - 1] ?? String(month);
+              }}
+              onChange={(i) => set(fromMonthIndex(firstMonth + i))}
+              // Home / End: the selected year's first and last month.
+              home={monthIndex(value.year, mFrom) - firstMonth}
+              end={monthIndex(value.year, mTo) - firstMonth}
             />
           ),
         },

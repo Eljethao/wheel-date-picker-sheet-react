@@ -1,6 +1,6 @@
 {
   "name": "wheel-date-picker-sheet",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A modern React date and time picker shown as a bottom sheet with scrolling day / month / year (and hour / minute) wheels. dd/MM/yyyy preview, future dates, English and Lao labels built in.",
   "keywords": [
     "react",

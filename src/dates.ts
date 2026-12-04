@@ -39,8 +39,20 @@ export function clampDate(d: CalendarDate, first: CalendarDate, last: CalendarDa
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
 
-/** The months the month wheel offers in `year`: all twelve, except in the
- * first and last year of the range. */
+/** A month counted from January of year 0. The month wheel's rows are
+ * every month from the first date's to the last date's (since 0.1.2), so
+ * scrolling past December goes on into January of the next year. */
+export function monthIndex(year: number, month: number): number {
+  return year * 12 + month - 1;
+}
+
+/** The year and month (1–12) of a {@link monthIndex}. */
+export function fromMonthIndex(index: number): { year: number; month: number } {
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+}
+
+/** The months `year` offers: all twelve, except in the first and last year
+ * of the range. A year picked on the year wheel keeps its month in them. */
 export function monthRange(year: number, first: CalendarDate, last: CalendarDate): [number, number] {
   return [year === first.year ? first.month : 1, year === last.year ? last.month : 12];
 }

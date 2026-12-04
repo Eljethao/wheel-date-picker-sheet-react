@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { dayRange, daysInMonth, formatDdMmYyyy, makeDate, monthRange, normalize, parseIsoDate, toIsoDate } from "../src/dates.js";
+import {
+  dayRange,
+  daysInMonth,
+  formatDdMmYyyy,
+  fromMonthIndex,
+  makeDate,
+  monthIndex,
+  monthRange,
+  normalize,
+  parseIsoDate,
+  toIsoDate,
+} from "../src/dates.js";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 
 describe("dates", () => {
+  it("counts months across years, for the month wheel", () => {
+    expect(monthIndex(2027, 1) - monthIndex(2026, 12)).toBe(1);
+    expect(fromMonthIndex(monthIndex(2026, 12) + 1)).toEqual({ year: 2027, month: 1 });
+    expect(fromMonthIndex(monthIndex(2026, 1) - 1)).toEqual({ year: 2025, month: 12 });
+    expect(fromMonthIndex(monthIndex(1900, 1))).toEqual({ year: 1900, month: 1 });
+  });
+
   it("counts days, leap years included", () => {
     expect(daysInMonth(2024, 2)).toBe(29);
     expect(daysInMonth(2023, 2)).toBe(28);

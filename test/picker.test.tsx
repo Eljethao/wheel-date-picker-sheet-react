@@ -101,6 +101,94 @@ describe("WheelDatePicker", () => {
   });
 });
 
+// The month wheel runs across years (0.1.2): past December into January of
+// the next year, the year wheel following. Before, it held only the selected
+// year's months: with firstDate in December it had a single row.
+describe("WheelDatePicker's month wheel across years", () => {
+  const open = (props: { initial: Date; first?: Date; last?: Date; onConfirm?: (d: Date) => void }) =>
+    render(
+      <WheelDatePicker
+        open
+        labels={wheelPickerLabels.en}
+        initialDate={props.initial}
+        firstDate={props.first}
+        lastDate={props.last}
+        onCancel={() => {}}
+        onConfirm={props.onConfirm ?? (() => {})}
+      />,
+    );
+
+  it("goes from December into January, with firstDate in December", () => {
+    const onConfirm = vi.fn();
+    const first = makeDate(2026, 12, 4);
+    open({ initial: first, first, onConfirm });
+    fireEvent.keyDown(spin("Month"), { key: "ArrowDown" });
+    expect(screen.getByText("04/01/2027")).toBeTruthy();
+    expect(spin("Month").getAttribute("aria-valuetext")).toBe("January");
+    expect(spin("Year").getAttribute("aria-valuetext")).toBe("2027");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(toIsoDate(onConfirm.mock.calls[0]![0])).toBe("2027-01-04");
+  });
+
+  it("goes back from January into December of the year before", () => {
+    open({ initial: makeDate(2026, 1, 15) });
+    fireEvent.keyDown(spin("Month"), { key: "ArrowUp" });
+    expect(screen.getByText("15/12/2025")).toBeTruthy();
+  });
+
+  it("commits a scroll that crosses into the next year", async () => {
+    vi.useFakeTimers();
+    const first = makeDate(2026, 12, 4);
+    open({ initial: first, first });
+    const month = spin("Month");
+    month.scrollTop = 44 * 2; // the third row: February 2027
+    fireEvent.scroll(month);
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+    vi.useRealTimers();
+    expect(screen.getByText("04/02/2027")).toBeTruthy();
+  });
+
+  it("keeps the month when the year changes, and Home / End stay in that year", () => {
+    open({ initial: makeDate(2026, 3, 10) });
+    fireEvent.keyDown(spin("Year"), { key: "ArrowDown" });
+    expect(screen.getByText("10/03/2027")).toBeTruthy();
+    expect(spin("Month").getAttribute("aria-valuetext")).toBe("March");
+    fireEvent.keyDown(spin("Month"), { key: "End" });
+    expect(screen.getByText("10/12/2027")).toBeTruthy();
+    fireEvent.keyDown(spin("Month"), { key: "Home" });
+    expect(screen.getByText("10/01/2027")).toBeTruthy();
+  });
+
+  it("clamps the month into the range for a year picked, and stops at the last date", () => {
+    open({ initial: makeDate(2027, 3, 10), first: makeDate(2026, 6, 1), last: makeDate(2027, 12, 31) });
+    fireEvent.keyDown(spin("Year"), { key: "ArrowUp" });
+    expect(screen.getByText("10/06/2026")).toBeTruthy();
+    fireEvent.keyDown(spin("Year"), { key: "ArrowDown" });
+    fireEvent.keyDown(spin("Month"), { key: "End" });
+    fireEvent.keyDown(spin("Month"), { key: "ArrowDown" });
+    expect(screen.getByText("10/12/2027")).toBeTruthy();
+  });
+
+  it("doesn't take its own moves for the user's: a year changed twice stays changed", async () => {
+    vi.useFakeTimers();
+    open({ initial: makeDate(2026, 3, 10) });
+    const month = spin("Month");
+    // The month wheel jumps twelve rows with each year; the browser then
+    // fires a scroll event where it landed.
+    fireEvent.keyDown(spin("Year"), { key: "ArrowDown" });
+    fireEvent.scroll(month);
+    fireEvent.keyDown(spin("Year"), { key: "ArrowDown" });
+    fireEvent.scroll(month);
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+    vi.useRealTimers();
+    expect(screen.getByText("10/03/2028")).toBeTruthy();
+  });
+});
+
 describe("WheelTimePicker", () => {
   it("confirms the picked time", () => {
     const onConfirm = vi.fn();
